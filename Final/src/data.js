@@ -34,3 +34,4 @@ export const shops = [
     about: 'Your trusted neighborhood repair shop for over 10 years. We specialize in complex motherboard repairs and data recovery services.'
   },
 ];
+

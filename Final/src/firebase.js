@@ -16,3 +16,4 @@ const db = getFirestore(app);
 const functions = getFunctions(app);
 
 export { db, functions };
+
