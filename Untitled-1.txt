@@ -1,0 +1,680 @@
+// =======================================================================
+// FILE: package.json (in the root folder: instafix-ai-app/)
+// PURPOSE: Defines project dependencies and scripts for the frontend.
+// =======================================================================
+{
+  "name": "instafix-ai-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@chakra-ui/react": "^2.8.2",
+    "@emotion/react": "^11.11.4",
+    "@emotion/styled": "^11.11.5",
+    "@heroicons/react": "^2.1.3",
+    "firebase": "^10.12.2",
+    "framer-motion": "^11.2.10",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.23.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.2.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react": "^7.34.1",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.6",
+    "vite": "^5.2.0"
+  }
+}
+
+
+// =======================================================================
+// FILE: vite.config.js (in the root folder: instafix-ai-app/)
+// PURPOSE: Configuration for the Vite build tool.
+// =======================================================================
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+
+
+// =======================================================================
+// FILE: .firebaserc (in the root folder: instafix-ai-app/)
+// PURPOSE: Connects your local project to your Firebase project.
+// =======================================================================
+{
+  "projects": {
+    "default": "instafix-ai" // Make sure this matches your Firebase project ID
+  }
+}
+
+
+// =======================================================================
+// FILE: firebase.json (in the root folder: instafix-ai-app/)
+// PURPOSE: Configures Firebase Hosting and Cloud Functions deployment.
+// =======================================================================
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint"
+      ]
+    }
+  ]
+}
+
+
+// =======================================================================
+// FILE: index.html (in the root folder: instafix-ai-app/)
+// PURPOSE: The main HTML entry point for the entire web app.
+// =======================================================================
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InstaFix AI</title>
+    <meta name="theme-color" content="#1A2A4C">
+    <link rel="manifest" href="/manifest.json">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+
+// =======================================================================
+// FILE: public/manifest.json
+// PURPOSE: PWA Manifest file for "Add to Home Screen" functionality.
+// =======================================================================
+{
+  "short_name": "InstaFix",
+  "name": "InstaFix AI",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/vite.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1A2A4C",
+  "background_color": "#FFFFFF"
+}
+
+
+// =======================================================================
+// FILE: src/index.css
+// PURPOSE: Imports Google Fonts and provides minimal global styles.
+// =======================================================================
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Plus+Jakarta+Sans:wght@800&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #FFFFFF;
+}
+
+
+// =======================================================================
+// FILE: src/main.jsx
+// PURPOSE: Application entry point. Sets up theme and routing.
+// =======================================================================
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
+
+import { ChakraProvider, extendTheme } from '@chakra-ui/react';
+import { BrowserRouter } from 'react-router-dom';
+
+const theme = extendTheme({
+  colors: {
+    brand: {
+      navy: '#1A2A4C',
+      coral: '#FF6B6B',
+      surface: '#F5F7FA',
+      text: '#2D3748',
+      white: '#FFFFFF',
+    },
+  },
+  fonts: {
+    heading: `'Plus Jakarta Sans', sans-serif`,
+    body: `'Inter', sans-serif`,
+  },
+});
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <ChakraProvider theme={theme}>
+        <App />
+      </ChakraProvider>
+    </BrowserRouter>
+  </React.StrictMode>
+);
+
+
+// =======================================================================
+// FILE: src/App.jsx
+// PURPOSE: Main router for the application. Defines all page routes.
+// =======================================================================
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import MarketplacePage from './pages/MarketplacePage';
+import ShopProfilePage from './pages/ShopProfilePage';
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/shops" element={<MarketplacePage />} />
+      <Route path="/shop/:shopId" element={<ShopProfilePage />} />
+    </Routes>
+  );
+}
+
+export default App;
+
+
+// =======================================================================
+// FILE: src/firebase.js
+// PURPOSE: Initializes and exports Firebase services.
+// =======================================================================
+import { initializeApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { getFunctions } from 'firebase/functions';
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const functions = getFunctions(app);
+
+export { db, functions };
+
+
+// =======================================================================
+// FILE: src/data.js
+// PURPOSE: Hardcoded data for the hackathon demo.
+// =======================================================================
+export const shops = [
+  {
+    id: 'vellore-laptop-service',
+    name: 'Vellore Laptop Service',
+    image: 'https://placehold.co/400x400/1A2A4C/FFFFFF?text=VLS',
+    location: 'Poonamallee',
+    distance: '3.1 km away',
+    rating: 4.8,
+    reviews: 251,
+    tags: ['Authorised Service', 'Top Rated'],
+    closes: '9 PM',
+    services: [
+      { name: 'Laptop Screen Repair', price: 'from ₹2,500' },
+      { name: 'MacBook Battery Replacement', price: '₹8,999' },
+      { name: 'Laptop Keyboard Fix', price: 'from ₹1,200' },
+    ],
+    about: 'Official authorised service center for major laptop brands. We use only original parts and provide a 6-month warranty on all repairs.'
+  },
+  {
+    id: 'chennai-computer-care',
+    name: 'Chennai Computer Care',
+    image: 'https://placehold.co/400x400/FF6B6B/FFFFFF?text=CCC',
+    location: 'Mount Poonamallee Rd',
+    distance: '4.5 km away',
+    rating: 4.7,
+    reviews: 98,
+    tags: ['Data Safety Assured'],
+    closes: '24hrs',
+    services: [
+        { name: 'Laptop Screen Repair', price: 'from ₹2,200' },
+        { name: 'Data Recovery', price: 'from ₹5,000' },
+        { name: 'Virus & Malware Removal', price: '₹999' },
+    ],
+    about: 'Your trusted neighborhood repair shop for over 10 years. We specialize in complex motherboard repairs and data recovery services.'
+  },
+];
+
+
+// =======================================================================
+// FILE: src/pages/HomePage.jsx
+// =======================================================================
+import React from 'react';
+import { Box, Container, Heading, SimpleGrid, Text, Input, InputGroup, InputLeftElement, InputRightElement, Button } from '@chakra-ui/react';
+import { MagnifyingGlassIcon, MapPinIcon } from '@heroicons/react/24/solid';
+import { useNavigate } from 'react-router-dom';
+
+const categories = [
+    { name: 'Screen Damage', icon: '💻' },
+    { name: 'Battery Issues', icon: '🔋' },
+    { name: 'Water Damage', icon: '💧' },
+    { name: 'Software Problems', icon: '🐞' },
+    { name: 'Book a Repair', icon: '🔧' },
+    { name: 'Device Checkup', icon: '🩺' },
+];
+
+const HomePage = () => {
+    const navigate = useNavigate();
+
+    return (
+        <Box bg="brand.white" minH="100vh">
+            <Container maxW="container.md" py={8}>
+                <InputGroup size="lg" mb={4}>
+                    <InputLeftElement pointerEvents="none">
+                        <MagnifyingGlassIcon color="gray" width={20} />
+                    </InputLeftElement>
+                    <Input
+                        placeholder='Search for issue or service'
+                        bg="brand.surface"
+                        borderRadius="xl"
+                        focusBorderColor="brand.coral"
+                    />
+                     <InputRightElement width="8rem">
+                        <Button h="2rem" size="sm" leftIcon={<MapPinIcon width={16} />}>
+                            Thirumazhisai
+                        </Button>
+                    </InputRightElement>
+                </InputGroup>
+
+                <Heading as="h2" size="lg" color="brand.navy" mb={4} mt={8}>
+                    What can we help with today?
+                </Heading>
+
+                <SimpleGrid columns={{ base: 2, md: 3 }} spacing={4}>
+                    {categories.map((cat) => (
+                        <Box
+                            key={cat.name}
+                            bg="brand.surface"
+                            p={6}
+                            borderRadius="xl"
+                            textAlign="center"
+                            cursor="pointer"
+                            transition="all 0.2s"
+                            _hover={{ transform: 'translateY(-4px)', shadow: 'md' }}
+                            onClick={() => navigate('/shops')}
+                        >
+                            <Text fontSize="4xl">{cat.icon}</Text>
+                            <Text fontWeight="bold" color="brand.text" mt={2}>{cat.name}</Text>
+                        </Box>
+                    ))}
+                </SimpleGrid>
+                
+                <Box mt={10} p={6} bgGradient="linear(to-r, brand.navy, blue.800)" borderRadius="xl" textAlign="center">
+                     <Heading size="md" color="white">🤖 Unsure what's wrong?</Heading>
+                     <Text color="gray.300" mt={2}>Try our free AI Diagnosis to pinpoint the issue.</Text>
+                </Box>
+            </Container>
+        </Box>
+    );
+};
+
+export default HomePage;
+
+
+// =======================================================================
+// FILE: src/pages/MarketplacePage.jsx
+// =======================================================================
+import React from 'react';
+import { Box, Container, Heading, VStack, Text, Image } from '@chakra-ui/react';
+import { useNavigate } from 'react-router-dom';
+import { shops } from '../data';
+import { ChevronLeftIcon } from '@heroicons/react/24/solid';
+
+const MarketplacePage = () => {
+    const navigate = useNavigate();
+
+    return (
+        <Box bg="brand.white" minH="100vh">
+            <Container maxW="container.md" py={8}>
+                <Box display="flex" alignItems="center" mb={6} cursor="pointer" onClick={() => navigate(-1)}>
+                    <ChevronLeftIcon width={24} />
+                    <Heading as="h2" size="lg" color="brand.navy" ml={2}>
+                        Showing results for <Text as="span" color="brand.coral">"Screen Damage"</Text>
+                    </Heading>
+                </Box>
+
+                <VStack spacing={4} align="stretch">
+                    {shops.map((shop) => (
+                        <Box
+                            key={shop.id}
+                            p={4}
+                            border="1px"
+                            borderColor="gray.200"
+                            borderRadius="xl"
+                            display="flex"
+                            alignItems="center"
+                            cursor="pointer"
+                            transition="all 0.2s"
+                            _hover={{ shadow: 'md', borderColor: 'brand.coral' }}
+                            onClick={() => navigate(`/shop/${shop.id}`)}
+                        >
+                            <Image src={shop.image} alt={shop.name} boxSize="100px" bg="gray.200" borderRadius="lg" mr={4} objectFit="cover" />
+                            <Box flex="1">
+                                <Heading size="md" color="brand.text">{shop.name}</Heading>
+                                <Box display="flex" my={1} flexWrap="wrap">
+                                    {shop.tags.map(tag => (
+                                        <Text key={tag} fontSize="xs" bg={tag === 'Top Rated' ? 'brand.coral' : 'brand.navy'} color="white" px={2} py={0.5} borderRadius="md" mr={2} mt={1}>{tag}</Text>
+                                    ))}
+                                </Box>
+                                <Text fontSize="sm" color="gray.500">⭐ {shop.rating} ({shop.reviews} reviews)</Text>
+                                <Text fontSize="sm" color="gray.600">{shop.location} • Closes {shop.closes}</Text>
+                            </Box>
+                        </Box>
+                    ))}
+                </VStack>
+            </Container>
+        </Box>
+    );
+};
+
+export default MarketplacePage;
+
+
+// =======================================================================
+// FILE: src/pages/ShopProfilePage.jsx
+// =======================================================================
+import React, { useState } from 'react';
+import { Box, Container, Heading, Text, Button, Image, Tabs, TabList, TabPanels, Tab, TabPanel, VStack, HStack, Divider } from '@chakra-ui/react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { shops } from '../data';
+import { ChevronLeftIcon, MapIcon, PhoneIcon, ChatBubbleOvalLeftEllipsisIcon } from '@heroicons/react/24/solid';
+import ChatModal from '../components/ChatModal';
+
+const ShopProfilePage = () => {
+    const { shopId } = useParams();
+    const navigate = useNavigate();
+    const shop = shops.find(s => s.id === shopId);
+    const [isChatOpen, setChatOpen] = useState(false);
+
+    if (!shop) {
+        return <Text>Shop not found!</Text>;
+    }
+
+    return (
+        <Box bg="white">
+            <Box h="250px" bg="gray.200" position="relative">
+                <Image src={shop.image} alt={shop.name} w="100%" h="100%" objectFit="cover" />
+                <Box position="absolute" top={4} left={4} cursor="pointer" onClick={() => navigate(-1)} bg="rgba(0,0,0,0.4)" p={2} borderRadius="full">
+                     <ChevronLeftIcon width={24} color="white" />
+                </Box>
+            </Box>
+
+            <Container maxW="container.md" mt={-16}>
+                <Box bg="white" p={6} borderRadius="xl" shadow="lg">
+                    <Heading color="brand.navy">{shop.name}</Heading>
+                    <Text color="gray.600" mt={1}>{shop.location}</Text>
+                    <HStack mt={4} spacing={4}>
+                        <Button colorScheme="blue" leftIcon={<MapIcon width={20} />}>Get Directions</Button>
+                        <Button variant="outline" leftIcon={<PhoneIcon width={20} />}>Call</Button>
+                    </HStack>
+                </Box>
+            </Container>
+
+            <Container maxW="container.md" py={8}>
+                <Tabs variant="soft-rounded" colorScheme="blue">
+                    <TabList>
+                        <Tab>Services</Tab>
+                        <Tab>Reviews</Tab>
+                        <Tab>About</Tab>
+                    </TabList>
+                    <TabPanels>
+                        <TabPanel>
+                            <VStack divider={<Divider />} spacing={4} align="stretch">
+                                {shop.services.map(service => (
+                                    <HStack key={service.name} justify="space-between">
+                                        <Text fontWeight="medium">{service.name}</Text>
+                                        <Text color="brand.text">{service.price}</Text>
+                                        <Button size="sm" bg="brand.coral" color="white" _hover={{bg: '#E55B5B'}}>Get Quote</Button>
+                                    </HStack>
+                                ))}
+                            </VStack>
+                        </TabPanel>
+                        <TabPanel>
+                            <Text>Reviews for {shop.name} will be shown here.</Text>
+                        </TabPanel>
+                        <TabPanel>
+                            <Text>{shop.about}</Text>
+                        </TabPanel>
+                    </TabPanels>
+                </Tabs>
+            </Container>
+
+            <Button
+                position="fixed"
+                bottom={8}
+                right={8}
+                size="lg"
+                borderRadius="full"
+                bg="brand.navy"
+                color="white"
+                boxShadow="xl"
+                leftIcon={<ChatBubbleOvalLeftEllipsisIcon width={24} />}
+                onClick={() => setChatOpen(true)}
+                _hover={{ bg: 'blue.800' }}
+            >
+                AI Diagnosis
+            </Button>
+
+            <ChatModal isOpen={isChatOpen} onClose={() => setChatOpen(false)} shopName={shop.name} />
+        </Box>
+    );
+};
+
+export default ShopProfilePage;
+
+
+// =======================================================================
+// FILE: src/components/ChatModal.jsx
+// =======================================================================
+import React, { useState, useEffect, useRef } from 'react';
+import { Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton, Input, Button, VStack, Text, Box, Spinner } from '@chakra-ui/react';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../firebase';
+
+const ChatModal = ({ isOpen, onClose, shopName }) => {
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const messagesEndRef = useRef(null);
+
+    useEffect(() => {
+        if (isOpen) {
+            setMessages([
+                { from: 'ai', text: `Hi! I see you're looking at ${shopName}. I can help diagnose your problem. What seems to be the issue?` }
+            ]);
+        }
+    }, [isOpen, shopName]);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    useEffect(scrollToBottom, [messages]);
+
+    const handleSend = async () => {
+        if (!input.trim()) return;
+
+        const userMessage = { from: 'user', text: input };
+        setMessages(prev => [...prev, userMessage]);
+        setInput('');
+        setIsLoading(true);
+
+        try {
+            const diagnose = httpsCallable(functions, 'diagnose');
+            const result = await diagnose({ prompt: input });
+            const aiResponse = { from: 'ai', text: result.data.text };
+            setMessages(prev => [...prev, aiResponse]);
+        } catch (error) {
+            console.error("Error calling cloud function:", error);
+            const errorResponse = { from: 'ai', text: "Sorry, I'm having trouble connecting. Please try again later." };
+            setMessages(prev => [...prev, errorResponse]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered motionPreset="slideInBottom">
+            <ModalOverlay />
+            <ModalContent>
+                <ModalHeader color="brand.navy">AI Diagnosis</ModalHeader>
+                <ModalCloseButton />
+                <ModalBody bg="brand.surface" maxH="50vh" overflowY="auto">
+                    <VStack spacing={4} align="stretch" p={2}>
+                        {messages.map((msg, index) => (
+                            <Box
+                                key={index}
+                                bg={msg.from === 'ai' ? 'white' : 'brand.navy'}
+                                color={msg.from === 'ai' ? 'brand.text' : 'white'}
+                                p={3}
+                                borderRadius="lg"
+                                alignSelf={msg.from === 'ai' ? 'flex-start' : 'flex-end'}
+                                maxW="80%"
+                                borderWidth={msg.from === 'ai' ? '1px' : '0px'}
+                                borderColor="gray.200"
+                            >
+                                <Text>{msg.text}</Text>
+                            </Box>
+                        ))}
+                        {isLoading && <Spinner alignSelf="flex-start" />}
+                        <div ref={messagesEndRef} />
+                    </VStack>
+                </ModalBody>
+                <ModalFooter>
+                    <Input
+                        placeholder="Type your issue here..."
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                        mr={2}
+                    />
+                    <Button bg="brand.navy" color="white" onClick={handleSend} isLoading={isLoading} _hover={{bg: 'blue.800'}}>Send</Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
+    );
+};
+
+export default ChatModal;
+
+
+// =======================================================================
+// FILE: functions/package.json
+// PURPOSE: Defines dependencies for the backend Cloud Function.
+// =======================================================================
+{
+  "name": "functions",
+  "description": "Cloud Functions for Firebase",
+  "scripts": {
+    "lint": "eslint .",
+    "serve": "firebase emulators:start --only functions",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "18"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "@google/generative-ai": "^0.12.0",
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.1"
+  },
+  "devDependencies": {
+    "eslint": "^8.15.0",
+    "eslint-config-google": "^0.14.0",
+    "firebase-functions-test": "^3.1.0"
+  },
+  "private": true
+}
+
+
+// =======================================================================
+// FILE: functions/index.js
+// PURPOSE: Firebase Cloud Function for the AI backend.
+// =======================================================================
+const functions = require("firebase-functions");
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+// Initialize the Gemini client.
+// IMPORTANT: Set your API key in Firebase config using the CLI:
+// firebase functions:config:set gemini.key="YOUR_GEMINI_API_KEY"
+const genAI = new GoogleGenerativeAI(functions.config().gemini.key);
+
+exports.diagnose = functions.https.onCall(async (data, context) => {
+  const userPrompt = data.prompt;
+
+  if (!userPrompt) {
+    throw new functions.https.HttpsError('invalid-argument', 'The function must be called with one argument "prompt" containing the message to diagnose.');
+  }
+
+  const systemPrompt = "You are FixItBot, an expert electronics technician. Your goal is to diagnose user problems. First, acknowledge their problem. Then, ask one single, simple clarifying question to narrow down the issue. Keep your response under 50 words.";
+
+  try {
+    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const fullPrompt = `${systemPrompt}\n\nUser's Problem: "${userPrompt}"`;
+    
+    const result = await model.generateContent(fullPrompt);
+    const response = await result.response;
+    const text = response.text();
+
+    return { text: text };
+  } catch (error) {
+    console.error("Error calling Gemini API:", error);
+    throw new functions.https.HttpsError('internal', 'Failed to call the AI model.');
+  }
+});
